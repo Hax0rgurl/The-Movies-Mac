@@ -57,6 +57,12 @@ The freeze had a second cause. A key-manager call for key 14 returned the pointe
 
 **Still intermittent** A candidate drag panned the camera and a later attempt did not hire the candidate. A player reported a script reaching the room and snapping back, then working again in the same unchanged session. The issue recurred. The next observed pickup produced a star trail and a moving script, but the icon had also changed to a writing indicator. The actual release was not captured. No sale or cast change was independently confirmed. See the [trackpad test](CONTRIBUTING.md#trackpad-test). A passing event-order test alone does not prove a drop was accepted.
 
+### Why a project can snap back
+
+A star trail and a blue floor plan indicate pickup and hover. The room still checks the project. In the observed rejected sale, the on-screen project was in **Scriptwriting**. The Mac game’s selling room rejects that phase. Begin Casting also tests readiness during writing and design and checks for an existing assignment. These checks explain a legitimate rejection even when the cursor works.
+
+Check the right-hand project information. Wait for **Script Complete**. For a new movie, open an empty Casting Office and use **Begin Casting**. For a sale, look for a price over the Star & Script Selling Facility before releasing. A drop that still fails with a finished script, correct room and active action label deserves a separate input report. No room rules were changed.
+
 ### Black faces
 
 AGL requests for individual red, green and blue sizes (8, 9, 10) produced error 10000. Translate them to the CGL aggregate color size. Back auxiliary class 6 windows with framebuffer attachments and support both front buffer copies and surface textures. Both paths returned the expected RGBA (191,128,64,255). In the live studio, five Stage School candidates had visible features and animated expressions. Extreme camera proximity could still clip the model.
