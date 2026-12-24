@@ -50,6 +50,8 @@ stages=[
  ('video lifecycle','Macdoze',r'^__ZN7MacDoze[0-9]+Bink'),
  ('mouse','Macdoze',r'^__ZN8CHWindow[0-9]+(DoEventClassMouse|PostMouseButtonMessage)'),
  ('keyboard','Macdoze',r'^__ZN8CHWindow[0-9]+DoEventClassKeyboard'),
+ ('editor timing','Macdoze',r'^_Get(DoubleClickTime|CaretBlinkTime)$'),
+ ('editor selection',exe.name,r'^__ZN2TM(7WWindow16WasDoubleClicked|14WAdvMovieMaker15ShotSetSelected)'),
  ('menu',exe.name,r'^__ZN2TM9WFrontEnd[0-9]+(Process|Handle|OnClick|StartGame)'),
  ('profile',exe.name,r'^__ZN2TM14WProfileScreen'),
  ('studio',exe.name,r'^__ZN2TM5CGame[0-9]+(ProcessPlaying|GetPlayerName|Start|Load)'),
@@ -80,12 +82,12 @@ if '--check' in sys.argv or '--video' in sys.argv:
     if '--video' in sys.argv:
         print('Video dependencies:', ' '.join(sorted(video)))
         sys.exit(1 if video else 0)
-    known={'_GetComponentVersion','_QTInstallNextTaskNeededSoonerCallback','_CreateCustomWindow','_GetDiskFragment','_FreeMem','_NewThread','_OTCompareAndSwap8','_OTAtomicClearBit'}
+    known={'_GetDblTime','_GetCaretTime','_GetComponentVersion','_QTInstallNextTaskNeededSoonerCallback','_CreateCustomWindow','_GetDiskFragment','_FreeMem','_NewThread','_OTCompareAndSwap8','_OTAtomicClearBit'}
     print('Prior stops covered by retrospective scan:',len(known&found),'of',len(known),'outside direct paths:',sorted(known-found))
     if known-found:sys.exit('Coverage regression')
     required={'_IsShowContextualMenuEvent','_KLGetCurrentKeyboardLayout','_KLGetKeyboardLayoutProperty','_KeyTranslate','_UppercaseText','_GetEventTime','_PtInRect','_PtrToHand','_Button'}
     required.update({'_CSCopyUserName','_CSCopyMachineName','_fgetpos','_fsetpos','_LongSecondsToDate','_ConvertUTCToLocalDateTime','__ZNSt15_List_node_base7reverseEv'})
-    regressions=by_stage['game audio']|by_stage['audio device']|by_stage['audio engine']|by_stage['cursor']|((known|required)&overall)
+    regressions=by_stage['editor timing']|by_stage['game audio']|by_stage['audio device']|by_stage['audio engine']|by_stage['cursor']|((known|required)&overall)
     if regressions:sys.exit('Batch blocked: '+str(sorted(regressions)))
     # No game launch. Exercise isolated input methods, sound, cursor and video.
     root=Path(__file__).resolve().parent

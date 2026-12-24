@@ -63,6 +63,16 @@ A star trail and a blue floor plan indicate pickup and hover. The room still che
 
 Check the right-hand project information. Wait for **Script Complete**. For a new movie, open an empty Casting Office and use **Begin Casting**. For a sale, look for a price over the Star & Script Selling Facility before releasing. A drop that still fails with a finished script, correct room and active action label deserves a separate input report. No room rules were changed.
 
+### Advanced Movie Maker timing in 1.5.1
+
+The earlier 1.5 session ended on a shot-set selection in Advanced Movie Maker. The fatal call chain was `ShotSetSelected` → `WasDoubleClicked` → Macdoze `GetDoubleClickTime` → missing `GetDblTime`. This stop was separate from the script in progress.
+
+The expanded preflight detected both missing timing calls on the old build and blocked integration. The new bridge converts AppKit’s double-click interval to Carbon ticks. Macdoze forwards the value to the game, which does its own conversion. The caret bridge uses the exported legacy system function on the UI thread when available, with a half-second fallback. No system settings change.
+
+On the test machine the original guest wrappers saw 30 ticks for double-click and 34 for caret, with a 566 ms blink result. The game’s own double-click function on an isolated window fixture accepted an immediate click and rejected an expired one. Both tests are part of `bash build.sh --check`. The full offline batch passed. These tests exercise the timing decision independently of the editor UI.
+
+The direct selection scan still reaches a potential `NewWindow` call through an image dump path. This branch has not been observed failing live. Report the actual call and triggering action if it is reached. Do not treat every possible branch as a startup failure.
+
 ### Black faces
 
 AGL requests for individual red, green and blue sizes (8, 9, 10) produced error 10000. Translate them to the CGL aggregate color size. Back auxiliary class 6 windows with framebuffer attachments and support both front buffer copies and surface textures. Both paths returned the expected RGBA (191,128,64,255). In the live studio, five Stage School candidates had visible features and animated expressions. Extreme camera proximity could still clip the model.
@@ -84,7 +94,7 @@ python3 -B startup.py --video
 bash build.sh --check
 ```
 
-The reference inventory fell from 866 to 610 distinct unresolved names across the host and game. The stage scan reported 40 potential gaps and the direct video scan reported none. An import can remain unresolved for an unused path. A crash on an indirect call may never appear in this scan. Report the first failing stage and test the smallest relevant component before a live launch.
+The reference inventory fell from 866 to 610 in 1.5 and 608 in 1.5.1, counting distinct unresolved names across the host and game. The stage scan reported 40 potential gaps and the direct video scan reported none. An import can remain unresolved for an unused path. A crash on an indirect call may never appear in this scan. Report the first failing stage and test the smallest relevant component before a live launch.
 
 ## Source map
 

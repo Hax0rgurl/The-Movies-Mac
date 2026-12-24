@@ -317,6 +317,25 @@ static int test_input_queue(char *path,char *fw){
  }
  extern int test_key32(g32);
  if(test_key32(macho_local_sym(img,"_get_globals")))return 10;
+ // Exercise both the original Macdoze wrappers and the original game
+ // decision on a blank WWindow fixture. No clicks, edits or initialization.
+ g32 dbl=host_lookup("_GetDblTime"),caret=host_lookup("_GetCaretTime");
+ g32 doubleTime=macho_find_any("_GetDoubleClickTime"),blink=macho_find_any("_GetCaretBlinkTime");
+ g32 wasDouble=macho_local_sym(img,"__ZN2TM7WWindow16WasDoubleClickedEv");
+ g32 timer=macho_local_sym(img,"__ZN2MV7MVTimer15GetMillisecondsEv");
+ if(!dbl||!caret||!doubleTime||!blink||!wasDouble||!timer)die("Input32 missing editor timing path");
+ uint32_t dt=gcall(dbl,0),ct=gcall(caret,0);
+ uint32_t direct=gcall(doubleTime,0),ms=gcall(blink,0);
+ if(!dt||direct!=dt||(ct&&ct<3600&&!ms))die("Input32 editor intervals");
+ g32 window=gcalloc(1,0x200);
+ uint32_t *stamp=(uint32_t*)G2H(window+0x1c4);
+ *stamp=(uint32_t)gcall(timer,0)-dt*10u-1u;
+ int slow=(uint8_t)gcall(wasDouble,1,window);
+ *stamp=(uint32_t)gcall(timer,0);
+ int fast=(uint8_t)gcall(wasDouble,1,window);
+ gfree(window);
+ fprintf(stderr,"Input32 editor double=%u ticks caret=%u ticks blink=%u ms immediate=%d expired=%d\n",dt,ct,ms,fast,slow);
+ if(!fast||slow)die("Input32 editor double-click decision");
  #define QUEUE_FN(v,n) g32 v=macho_find_any(n);if(!v)die("Input32 missing: %s",n)
  QUEUE_FN(deviceVtable,"__ZTVN9IndirectX22ImpDirectInputDevice8AE");
  QUEUE_FN(createMouse,"__ZN9IndirectX25IdxDirectInputDeviceMouseC1Ev");

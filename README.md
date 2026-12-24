@@ -2,6 +2,8 @@
 
 A community-maintained compatibility runtime for the **32-bit Mac port of The Movies: Superstar Edition**. The goal is to let people keep using their own Mac copies, understand the fixes and improve the parts that still get in the way of making movies.
 
+**1.5.1 input fix** Advanced Movie Maker could exit while selecting a shot set. The host now supplies the two missing timing calls. The original double-click detector passed quick and expired click tests. [Test details and limits](COMPATIBILITY.md#advanced-movie-maker-timing-in-151).
+
 **What works today** On an M4 Pro running macOS 27.3.1, the local 1.5 runtime reached the original studio. The camera moved, actor candidates had animated faces, and music, button sounds and birds were audible. Applicant dragging remains unreliable. If a script snaps back, [check its phase](COMPATIBILITY.md#why-a-project-can-snap-back). [Read the engineering log](COMPATIBILITY.md) for test details.
 
 **Important reproduction limit** The local gameplay test used a separately modified copy. Its main executable and ZonicLib differed from the untouched installation. The earlier unmodified copy stopped at a disc prompt. This repository includes no game, disc image, game patch, key, assets or saves. We have not verified that a stock installation can reach gameplay. Please use your own authorized copy and its normal licensing path. A clean build of this public source passed the component tests. It has not had a separate end-to-end gameplay run.

@@ -961,6 +961,24 @@ static int legacy_pm_count(void){
  int16_t (*fn)(void)=dlsym(RTLD_DEFAULT,"PMSelectorCount");return fn?fn():0;
 }
 static int legacy_close_cfm(void *id){return id?cfragConnectionIDErr:paramErr;}
+// The 32-bit Macdoze entry points expect Carbon ticks, not milliseconds.
+// The guest does its own conversion and compares with its own clock.
+static uint32_t movies_double_ticks(void){
+ double seconds=[NSEvent doubleClickInterval];
+ if(!isfinite(seconds)||seconds<=0||seconds>UINT32_MAX/60.0)return 30;
+ uint32_t ticks=(uint32_t)(seconds*60.0+0.5);
+ return ticks?ticks:1;
+}
+// HIToolbox still exports this legacy UI-thread API on the tested system.
+// Its declaration is hidden from 64-bit SDK consumers.
+static uint32_t movies_caret_ticks(void){
+ if(![NSThread isMainThread])return 30;
+ typedef UInt32 (*ReadTicks)(void);
+ static ReadTicks read_ticks;
+ static dispatch_once_t once;
+ dispatch_once(&once,^{read_ticks=(ReadTicks)dlsym(RTLD_DEFAULT,"GetCaretTime");});
+ return read_ticks?read_ticks():30;
+}
 static int legacy_button(void){return (NSEvent.pressedMouseButtons&1)!=0;}
 struct ae32ctx {g32 fn, ref;};
 static OSErr ae32invoke(const AppleEvent *in,AppleEvent *out,SRefCon ref){
@@ -1131,6 +1149,7 @@ static struct hfn legacy_fns[] = {
 	R("_NewEventHandlerUPP", t_upp_identity), R("_DisposeEventHandlerUPP", t_nothing),
 	R("_InstallEventHandler", t_InstallEventHandler),
 	G("_GetApplicationEventTarget", w_GetApplicationEventTarget, "o:"), G("_GetMainEventQueue", w_GetMainEventQueue, "o:"),
+	G("_GetDblTime",movies_double_ticks,"u:"), G("_GetCaretTime",movies_caret_ticks,"u:"),
 	G("_GetEventTime",GetEventTime,"d:o"), G("_Button",legacy_button,"i:"),
     G("_PMSelectorCount",legacy_pm_count,"i:"),G("_CloseConnection",legacy_close_cfm,"i:p"),
     G("_GetEventClass", w_GetEventClass, "u:o"), G("_GetEventKind", w_GetEventKind, "u:o"),
